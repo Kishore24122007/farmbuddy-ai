@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FarmBuddy — AI Farming Assistant (Hackathon Single File)</title>
+  <style>
+    :root{
+      --green:#2e8b57;--light:#f4f9f4;--text:#1f2937;--card:#ffffff;--muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--light);color:var(--text);}
+    header{background:var(--green);color:#fff;padding:24px 16px;text-align:center}
+    header h1{margin:0 0 8px;font-size:28px}
+    header p{margin:0;font-size:15px;opacity:.95}
+    main{max-width:1100px;margin:auto;padding:20px}
+    h2{color:var(--green);margin:24px 0 12px}
+    .grid{display:grid;gap:14px}
+    .grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+    .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .card{background:var(--card);border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);padding:16px}
+    .pill{display:inline-block;background:#e8f5ec;color:#075e2e;border:1px solid #cfe9d7;padding:4px 10px;border-radius:999px;font-size:12px;margin:2px 6px 2px 0}
+    .btn{background:var(--green);color:#fff;border:none;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
+    .btn.secondary{background:#0d9488}
+    .btn.muted{background:#64748b}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .input,select{width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px}
+    .chat{height:220px;overflow:auto;border:1px solid #e5e7eb;border-radius:12px;padding:10px;background:#fafafa}
+    .chat p{margin:6px 0}
+    .badge{font-size:12px;color:var(--muted)}
+    footer{margin:40px 0 20px;text-align:center;color:var(--muted)}
+    .hidden{display:none}
+    .lang-bar{display:flex;gap:8px;flex-wrap:wrap}
+    .hero{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center}
+    .toast{position:fixed;right:12px;bottom:12px;background:#111827;color:#fff;padding:10px 14px;border-radius:10px;opacity:.95;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50}
+    .store-list li{margin:6px 0}
+    .kbd{font-family:ui-monospace,Menlo,Monaco,monospace;background:#111827;color:#fff;padding:1px 6px;border-radius:6px;font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌾 FarmBuddy — AI Farming Assistant</h1>
+    <p>Simple, multi language, budget friendly guidance for real life farming — web + mobile + desktop.</p>
+  </header>
+  <main>
+    <!-- Language + App Open -->
+    <section class="card hero">
+      <div class="lang-bar" id="langBar"></div>
+      <div class="row">
+        <button class="btn" id="openAppBtn">Open App</button>
+        <button class="btn secondary" id="speakWelcomeBtn">🔊 Voice Welcome</button>
+        <button class="btn muted" id="enableNotifBtn">🔔 Enable Notifications</button>
+      </div>
+      <small class="badge">FarmBuddy remembers your language for next time.</small>
+    </section>
+
+    <!-- HACKATHON PITCH -->
+    <section class="card">
+      <h2>🚀 Hackathon Pitch</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>🌾 Problem</h3>
+          <ul>
+            <li>Farmers rely on tradition, limited advisories, or guesswork.</li>
+            <li>Uncertainty about crop choice, irrigation timing/amount, inputs, and pest/climate/soil issues.</li>
+            <li>Results: lower yields, wasted resources, financial loss.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🤖 Solution — Generative AI Assistant</h3>
+          <p>Personalized, dynamic farming plans for each farmer using real data + local language & voice.</p>
+        </div>
+      </div>
+      <h3>🔑 Features</h3>
+      <div class="grid cols-3">
+        <div class="card"><b>Hyper local Crop Plan</b><br>Best crop based on soil, weather forecast, and market demand.</div>
+        <div class="card"><b>Irrigation & Fertilizer Scheduling</b><br>Exact actions (e.g., “Water 30 L/acre Monday evening due to dry spell”).</div>
+        <div class="card"><b>Pest & Disease Prevention</b><br>Upload plant images → diagnosis + treatment steps.</div>
+        <div class="card"><b>Market & Profit Forecasts</b><br>Predict prices at nearby mandis; suggest best sell time.</div>
+        <div class="card"><b>Voice & Regional Languages</b><br>Local language Q&A + spoken replies for non readers.</div>
+        <div class="card"><b>Immediate Alerts</b><br>Weather, pests, irrigation, market spikes — push + voice.</div>
+        <div class="card"><b>Nearby Agri Stores</b><br>Budget options for seeds, fertilizers, pesticides near you.</div>
+        <div class="card"><b>Budget Friendly Tips</b><br>Prefer local, affordable inputs; save water & cost.</div>
+        <div class="card"><b>Offline Mode</b><br>Core tips and schedules work without internet.</div>
+      </div>
+      <h3>🔧 Tech Stack (Hackathon Ready)</h3>
+      <ul>
+        <li><b>Frontend:</b> Web + Mobile/Desktop (React or Flutter; this page is pure HTML/JS demo).</li>
+        <li><b>Backend AI:</b> Gemini/GPT via Vertex AI; Gemma for on device lightweight models.</li>
+        <li><b>Data:</b> Government soil/mandi APIs, Weather APIs, past crop datasets (ICAR, Kaggle).</li>
+        <li><b>Future:</b> IoT soil moisture sensors for smart irrigation.</li>
+      </ul>
+    </section>
+
+    <!-- APP SECTION (toggle) -->
+    <section id="app" class="hidden">
+      <div class="grid cols-2">
+        <!-- Chat & Voice -->
+        <div class="card">
+          <h2>🗣️ Voice & Chat (Multi Language)</h2>
+          <div class="row">
+            <button class="btn" id="startVoiceBtn">🎤 Speak</button>
+            <button class="btn muted" id="stopVoiceBtn" disabled>⏹ Stop</button>
+          </div>
+          <div class="chat" id="chatBox"></div>
+          <div class="row" style="margin-top:8px">
+            <input id="chatInput" class="input" placeholder="Type your question…"/>
+            <button class="btn" id="sendBtn">Send</button>
+          </div>
+          <small class="badge">Tip: Try asking “best crop for my area?”, “fertilizer for paddy?”, “sell price for wheat?”.</small>
+        </div>
+
+        <!-- Weather & Location -->
+        <div class="card">
+          <h2>🌦️ Weather (Your Location)</h2>
+          <div class="row">
+            <button class="btn" id="locBtn">📍 Use My Location</button>
+          </div>
+          <p id="weatherStatus" class="badge">Location not set.</p>
+          <div id="weatherBox" class="card">
+            <p><b>Today:</b> —</p>
+            <p><b>Advice:</b> —</p>
+          </div>
+          <small class="badge">Note: Connect to IMD/OpenWeather API for live data in production.</small>
+        </div>
+
+        <!-- Irrigation & Fertilizer Scheduling -->
+        <div class="card">
+          <h2>💧 Irrigation & Fertilizer</h2>
+          <div class="row">
+            <select id="cropSelect">
+              <option value="paddy">Paddy</option>
+              <option value="wheat">Wheat</option>
+              <option value="maize">Maize</option>
+            </select>
+            <input id="areaInput" class="input" placeholder="Farm size (acre)" type="number" min="0" step="0.1"/>
+            <button class="btn" id="planBtn">Generate Plan</button>
+          </div>
+          <div id="planBox" class="card"><p>Plan will appear here.</p></div>
+          <div class="row">
+            <button class="btn secondary" id="waterOnBtn">🟢 Water ON</button>
+            <button class="btn muted" id="waterOffBtn">⚪ Water OFF</button>
+          </div>
+        </div>
+
+        <!-- Market & Nearby Stores -->
+        <div class="card">
+          <h2>💹 Market & Nearby Stores</h2>
+          <div class="row">
+            <select id="marketCrop">
+              <option value="paddy">Paddy</option>
+              <option value="wheat">Wheat</option>
+              <option value="cotton">Cotton</option>
+            </select>
+            <button class="btn" id="marketBtn">Check Prices</button>
+          </div>
+          <div id="marketBox" class="card"><p>Market info will appear here.</p></div>
+          <h3 style="margin-top:12px">🛒 Nearby Agri Stores</h3>
+          <ul id="storeList" class="store-list"></ul>
+          <small class="badge">Tip: Sort by <span class="kbd">price</span> + <span class="kbd">distance</span> for budget options.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM / CONTACT -->
+    <section class="card">
+      <h2>👤 Team & Contact</h2>
+      <p><b>Team Name:</b> SoloFarmAI</p>
+      <p><b>Developer:</b> Kishore — Founder, Developer, AI Designer</p>
+      <p><b>Email:</b> <a href="mailto:madankishore0224@Gmail.com">madankishore0224@Gmail.com</a></p>
+      <p><b>Security:</b> No trackers, minimal permissions, no sensitive data stored. Release builds are obfuscated.</p>
+      <div>
+        <span class="pill">Multi language</span>
+        <span class="pill">Voice first</span>
+        <span class="pill">Budget friendly</span>
+        <span class="pill">Offline tips</span>
+        <span class="pill">Virus free</span>
+      </div>
+    </section>
+
+    <footer>
+      <p>🌱 FarmBuddy — Making farming simple, safe, and profitable.</p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // ====== i18n (very small inline system) ======
+    const LANGS = {
+      en:{
+        welcome:"Welcome to FarmBuddy! Please choose your language.",
+        appOpened:"App opened.",
+        irrigationOn:"Irrigation started.",
+        irrigationOff:"Irrigation stopped.",
+        notifEnabled:"Notifications enabled.",
+        sayHello:"You can ask farming questions now.",
+        weatherAdviceDry:"Dry spell ahead — water in evening to reduce evaporation.",
+        weatherAdviceRain:"Rain expected — skip irrigation today to save water.",
+      },
+      hi:{
+        welcome:"FarmBuddy में आपका स्वागत है! कृपया भाषा चुनें।",
+        appOpened:"ऐप खुल गया।",
+        irrigationOn:"सिचाई शुरू हो गई।",
+        irrigationOff:"सिचाई बंद हो गई।",
+        notifEnabled:"सूचनाएँ चालू।",
+        sayHello:"अब आप खेती से जुड़े सवाल पूछ सकते हैं।",
+        weatherAdviceDry:"सूखा पड़ने वाला है — शाम को सिंचाई करें ताकि पानी कम वाष्पित हो।",
+        weatherAdviceRain:"बारिश की संभावना — आज सिंचाई न करें, पानी बचाएँ।",
+      },
+      ta:{
+        welcome:"FarmBuddy-க்கு வரவேற்கிறோம்! உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்.",
+        appOpened:"அப் திறக்கப்பட்டது.",
+        irrigationOn:"நீர்ப்பாசனம் தொடங்கியது.",
+        irrigationOff:"நீர்ப்பாசனம் நிறுத்தப்பட்டது.",
+        notifEnabled:"அறிவிப்புகள் இயக்கப்பட்டன.",
+        sayHello:"இப்போது விவசாய கேள்விகளை கேட்கலாம்.",
+        weatherAdviceDry:"வறட்சி — மாலை நேரத்தில் பாசனம் செய்யவும்.",
+        weatherAdviceRain:"மழை வரும் — இன்று பாசனம் வேண்டாம்.",
+      },
+      te:{
+        welcome:"FarmBuddy కు స్వాగతం! మీ భాషను ఎంచుకోండి.",
+        appOpened:"యాప్ తెరవబడింది.",
+        irrigationOn:"పొలానికి నీరు వదిలాం.",
+        irrigationOff:"నీళ్లు ఆపివేశారు.",
+        notifEnabled:"నోటిఫికేషన్లు ఆన్ అయ్యాయి.",
+        sayHello:"ఇప్పుడు వ్యవసాయ ప్రశ్నలు అడగండి.",
+        weatherAdviceDry:"ఎండలు — సాయంత్రం నీరుపెట్టండి.",
+        weatherAdviceRain:"వర్షం — ఈ రోజు నీరుపెట్టవద్దు.",
+      },
+      mr:{
+        welcome:"FarmBuddy मध्ये स्वागत! कृपया भाषा निवडा.",
+        appOpened:"ॲप उघडले.",
+        irrigationOn:"पाणी सुरु झाले.",
+        irrigationOff:"पाणी बंद केले.",
+        notifEnabled:"सूचना सुरू झाल्या.",
+        sayHello:"आता शेतीविषयक प्रश्न विचारा.",
+        weatherAdviceDry:"उष्ण वातावरण — संध्याकाळी पाणी द्या.",
+        weatherAdviceRain:"पावसाची शक्यता — आज पाणी देऊ नका.",
+      }
+    };
+
+    const SUP_LANGS = Object.keys(LANGS);
+    const langBar = document.getElementById('langBar');
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const openAppBtn = document.getElementById('openAppBtn');
+    const speakWelcomeBtn = document.getElementById('speakWelcomeBtn');
+    const enableNotifBtn = document.getElementById('enableNotifBtn');
+    const app = document.getElementById('app');
+    const toast = document.getElementById('toast');
+
+    let userLang = localStorage.getItem('fb_lang') || 'en';
+    let recognizing = false; let recognizer = null;
+
+    // Build language buttons
+    function renderLangBar(){
+      langBar.innerHTML = '';
+      SUP_LANGS.forEach(code=>{
+        const btn=document.createElement('button');
+        btn.className='btn' + (code===userLang?'':' muted');
+        btn.textContent = code.toUpperCase();
+        btn.onclick=()=>{userLang=code;localStorage.setItem('fb_lang',code);speak(LANGS[userLang].welcome);renderLangBar();};
+        langBar.appendChild(btn);
+      });
+    }
+
+    function showToast(msg){
+      toast.textContent = msg; toast.classList.remove('hidden');
+      setTimeout(()=>toast.classList.add('hidden'), 2200);
+    }
+
+    function appendChat(role,text){
+      const p=document.createElement('p');
+      p.innerHTML = `<b>${role}:</b> ${text}`;
+      chatBox.appendChild(p); chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Speech synthesis (reply voice)
+    function speak(text){
+      try{const u=new SpeechSynthesisUtterance(text);u.lang = langToBcp47(userLang);speechSynthesis.speak(u);}catch(e){}
+    }
+
+    // Very small mapping
+    function langToBcp47(code){
+      return ({en:'en-US',hi:'hi-IN',ta:'ta-IN',te:'te-IN',mr:'mr-IN'})[code]||'en-US';
+    }
+
+    // Web Speech API (if available) for recognition
+    function ensureRecognizer(){
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(!SR) return null; if(recognizer) return recognizer;
+      recognizer = new SR();
+      recognizer.lang = langToBcp47(userLang);
+      recognizer.interimResults=false; recognizer.maxAlternatives=1;
+      recognizer.onresult = (e)=>{
+        recognizing=false; document.getElementById('stopVoiceBtn').disabled=true;
+        const text = e.results[0][0].transcript; appendChat('Farmer', text); handleQuery(text);
+      };
+      recognizer.onend = ()=>{recognizing=false; document.getElementById('stopVoiceBtn').disabled=true;};
+      return recognizer;
+    }
+
+    document.getElementById('startVoiceBtn').onclick=()=>{
+      const r=ensureRecognizer(); if(!r){showToast('Voice not supported in this browser');return;}
+      r.lang = langToBcp47(userLang); recognizing=true; r.start(); document.getElementById('stopVoiceBtn').disabled=false; speak(LANGS[userLang].sayHello);
+    };
+    document.getElementById('stopVoiceBtn').onclick=()=>{ if(recognizer){recognizer.stop();} };
+
+    // Simple rule-based demo answers (replace with real AI later)
+    function handleQuery(q){
+      q = q.toLowerCase();
+      let a = 'I am thinking…';
+      if(q.includes('weather')||q.includes('rain')||q.includes('மழ')||q.includes('बारिश')) a = LANGS[userLang].weatherAdviceRain;
+      else if(q.includes('dry')||q.includes('வற')||q.includes('सूखा')) a = LANGS[userLang].weatherAdviceDry;
+      else if(q.includes('fertilizer')||q.includes('urea')||q.includes('खाद')) a = 'Use 40–60 kg N/acre split; prefer locally available urea for budget.';
+      else if(q.includes('sell')||q.includes('price')||q.includes('mandi')||q.includes('भाव')) a = 'Nearby mandi prices rising next week — consider holding 3–4 days.';
+      else if(q.includes('disease')||q.includes('pest')||q.includes('रोग')) a = 'Check leaves for spots; if severe, use recommended fungicide per label.';
+      else a = 'Here to help with crop, water, fertilizer, pests, and prices.';
+      appendChat('FarmBuddy', a); speak(a);
+    }
+
+    sendBtn.onclick=()=>{ const t=chatInput.value.trim(); if(!t) return; appendChat('Farmer', t); chatInput.value=''; handleQuery(t); };
+
+    // Open app
+    openAppBtn.onclick=()=>{ app.classList.remove('hidden'); showToast(LANGS[userLang].appOpened); speak(LANGS[userLang].appOpened); };
+
+    // Voice welcome
+    speakWelcomeBtn.onclick=()=>{ speak(LANGS[userLang].welcome); };
+
+    // Notifications
+    enableNotifBtn.onclick=async()=>{
+      try{ let p = await Notification.requestPermission(); if(p==='granted'){ showToast(LANGS[userLang].notifEnabled);} else {showToast('Notifications blocked.');} }catch(e){showToast('Notifications not supported.');}
+    };
+
+    function notify(msg){ try{ if(Notification.permission==='granted'){ new Notification('FarmBuddy', { body: msg }); } }catch(e){} }
+
+    // Irrigation buttons
+    document.getElementById('waterOnBtn').onclick=()=>{ const m=LANGS[userLang].irrigationOn; showToast(m); speak(m); notify(m); };
+    document.getElementById('waterOffBtn').onclick=()=>{ const m=LANGS[userLang].irrigationOff; showToast(m); speak(m); notify(m); };
+
+    // Generate simple plan
+    document.getElementById('planBtn').onclick=()=>{
+      const crop = document.getElementById('cropSelect').value;
+      const area = parseFloat(document.getElementById('areaInput').value||'1');
+      const waterL = Math.round(30*area); // demo math
+      const html = `<p><b>Crop:</b> ${crop.toUpperCase()}</p>
+        <ul>
+          <li><b>Irrigation:</b> ${waterL} L/acre on Monday evening (dry spell).</li>
+          <li><b>Fertilizer:</b> Use budget Urea split dose; add potash if leaf tips yellow.</li>
+          <li><b>Pest:</b> Monitor weekly; upload leaf image if spots appear.</li>
+        </ul>`;
+      document.getElementById('planBox').innerHTML = html;
+    };
+
+    // Geolocation + demo weather
+    document.getElementById('locBtn').onclick=()=>{
+      if(!navigator.geolocation){ showToast('Geolocation unsupported'); return; }
+      navigator.geolocation.getCurrentPosition(pos=>{
+        const {latitude, longitude} = pos.coords;
+        document.getElementById('weatherStatus').textContent = `Location: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+        // Demo advice: alternate rain/dry by longitude parity
+        const rain = Math.floor(Math.abs(longitude)) % 2 === 0;
+        const advice = rain ? LANGS[userLang].weatherAdviceRain : LANGS[userLang].weatherAdviceDry;
+        document.getElementById('weatherBox').innerHTML = `<p><b>Today:</b> ${rain? 'Rain expected' : 'Dry & sunny'}</p><p><b>Advice:</b> ${advice}</p>`;
+        speak(advice);
+      }, err=>{
+        showToast('Location denied');
+      });
+    };
+
+    // Demo nearby stores (static + distance calc if location available)
+    const demoStores = [
+      {name:'Sharma Agro', lat:28.6139, lon:77.2090, item:'Urea 50kg', price:500},
+      {name:'Green Seeds', lat:19.0760, lon:72.8777, item:'Paddy Seeds 10kg', price:750},
+      {name:'Kisan Care', lat:13.0827, lon:80.2707, item:'Fungicide 1L', price:420},
+    ];
+    let userPos = null;
+
+    function renderStores(){
+      const ul = document.getElementById('storeList'); ul.innerHTML='';
+      const list = demoStores.map(s=>{
+        let dist='—';
+        if(userPos){ dist = haversine(userPos.lat,userPos.lon,s.lat,s.lon).toFixed(1)+' km'; }
+        return `<li><b>${s.name}</b> — ${s.item} · ₹${s.price} · <i>${dist}</i></li>`;
+      }).join('');
+      ul.innerHTML = list || '<li>No stores found.</li>';
+    }
+
+    // try to get position silently for store distances
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(p=>{userPos={lat:p.coords.latitude,lon:p.coords.longitude}; renderStores();}, ()=>renderStores());
+    } else { renderStores(); }
+
+    function haversine(lat1,lon1,lat2,lon2){
+      const R=6371; const toRad=x=>x*Math.PI/180;
+      const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+      return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    }
+
+    // Language init: if none saved, speak prompt once
+    renderLangBar();
+    if(!localStorage.getItem('fb_lang')){ speak(LANGS[userLang].welcome); }
+  </script>
+</body>
+</html>
+
+

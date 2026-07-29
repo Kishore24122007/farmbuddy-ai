@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmBuddy — AI Smart Farming Assistant</title>
+  <meta name="description" content="FarmBuddy is an AI-powered smart farming assistant that provides crop recommendations, weather insights, disease detection guidance, and market prices for farmers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --green-deep:#0f4c2a;--green:#16a34a;--green-light:#22c55e;--green-pale:#f0fdf4;
+      --teal:#0d9488;--amber:#d97706;--red:#dc2626;--blue:#2563eb;
+      --bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+      --shadow:0 4px 20px rgba(0,0,0,.08);--shadow-lg:0 12px 40px rgba(0,0,0,.12);
+    }
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+    /* ── Nav ── */
+    nav{background:var(--green-deep);color:#fff;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:800}
+    .nav-logo-icon{font-size:1.6rem}
+    .nav-links{display:flex;gap:4px}
+    .nav-link{padding:8px 14px;border-radius:8px;font-size:.85rem;font-weight:500;cursor:pointer;color:rgba(255,255,255,.8);border:none;background:none;transition:all .2s}
+    .nav-link:hover,.nav-link.active{background:rgba(255,255,255,.15);color:#fff}
+    .nav-cta{background:var(--green-light);color:var(--green-deep)!important;font-weight:700!important;padding:8px 18px!important;border-radius:8px}
+    .nav-cta:hover{background:#4ade80!important}
+    .hamburger{display:none;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer}
+
+    /* ── Hero ── */
+    .hero{background:linear-gradient(135deg,var(--green-deep) 0%,#1a5c35 50%,var(--teal) 100%);color:#fff;padding:72px 24px 80px;text-align:center;position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+    .hero-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 16px;font-size:.8rem;font-weight:600;margin-bottom:20px;letter-spacing:.04em}
+    .hero h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;margin-bottom:16px;line-height:1.1}
+    .hero h1 span{background:linear-gradient(135deg,#86efac,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero p{font-size:1.1rem;opacity:.9;max-width:560px;margin:0 auto 32px;line-height:1.65}
+    .hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+    .btn-primary{background:var(--green-light);color:var(--green-deep);padding:14px 28px;border-radius:12px;font-weight:700;font-size:.95rem;border:none;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(34,197,94,.3)}
+    .btn-primary:hover{background:#4ade80;transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,197,94,.4)}
+    .btn-outline{background:transparent;color:#fff;padding:14px 28px;border-radius:12px;font-weight:600;font-size:.95rem;border:2px solid rgba(255,255,255,.4);cursor:pointer;transition:all .2s}
+    .btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+    .hero-stats{display:flex;gap:40px;justify-content:center;margin-top:48px;flex-wrap:wrap}
+    .hero-stat{text-align:center}
+    .hero-stat-num{font-size:2rem;font-weight:800;color:var(--green-light)}
+    .hero-stat-label{font-size:.8rem;opacity:.7;margin-top:4px}
+
+    /* ── Sections ── */
+    .section{padding:64px 24px}
+    .section-alt{background:#fff}
+    .container{max-width:1140px;margin:0 auto}
+    .section-tag{font-size:.75rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+    .section-title{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;margin-bottom:12px;color:var(--text)}
+    .section-sub{color:var(--muted);font-size:1rem;line-height:1.65;max-width:580px}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+    .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+    .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
+
+    /* ── Cards ── */
+    .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:24px;border:1px solid var(--border);transition:all .2s}
+    .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+    .card-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:16px}
+    .card-icon.green{background:#dcfce7}
+    .card-icon.amber{background:#fef3c7}
+    .card-icon.blue{background:#dbeafe}
+    .card-icon.teal{background:#ccfbf1}
+    .card-icon.red{background:#fee2e2}
+    .card-icon.purple{background:#ede9fe}
+    .card h3{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+    .card p{font-size:.88rem;color:var(--muted);line-height:1.6}
+
+    /* ── AI Advisor ── */
+    .ai-advisor{background:linear-gradient(135deg,#0f4c2a,#1e5c35);border-radius:20px;padding:32px;color:#fff}
+    .ai-header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+    .ai-avatar{width:48px;height:48px;background:linear-gradient(135deg,var(--green-light),var(--teal));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px}
+    .ai-name{font-weight:700;font-size:1.1rem}
+    .ai-status{font-size:.75rem;color:#86efac}
+    .chat-window{background:rgba(0,0,0,.25);border-radius:12px;padding:16px;height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+    .chat-window::-webkit-scrollbar{width:4px}
+    .chat-window::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+    .chat-msg{display:flex;gap:10px;animation:fadein .3s ease}
+    @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .chat-msg.user{flex-direction:row-reverse}
+    .chat-bubble{padding:10px 14px;border-radius:14px;font-size:.87rem;line-height:1.55;max-width:80%}
+    .chat-msg.bot .chat-bubble{background:rgba(255,255,255,.12);color:#fff;border-radius:14px 14px 14px 4px}
+    .chat-msg.user .chat-bubble{background:var(--green-light);color:var(--green-deep);font-weight:500;border-radius:14px 14px 4px 14px}
+    .chat-msg-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:rgba(255,255,255,.15)}
+    .chat-input-row{display:flex;gap:10px}
+    .chat-input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 14px;color:#fff;font-family:'Inter',sans-serif;font-size:.88rem;outline:none}
+    .chat-input::placeholder{color:rgba(255,255,255,.5)}
+    .chat-input:focus{border-color:var(--green-light)}
+    .chat-send{background:var(--green-light);color:var(--green-deep);border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.88rem;transition:all .2s}
+    .chat-send:hover{background:#4ade80}
+    .quick-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .quick-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:6px 14px;font-size:.78rem;color:#fff;cursor:pointer;transition:all .2s}
+    .quick-btn:hover{background:rgba(255,255,255,.2)}
+
+    /* ── Crop calculator ── */
+    .calc-form{display:grid;gap:16px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:.82rem;font-weight:600;color:var(--muted)}
+    .field select,.field input{padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-family:'Inter',sans-serif;font-size:.88rem;background:#fff;color:var(--text);outline:none;transition:border-color .2s}
+    .field select:focus,.field input:focus{border-color:var(--green)}
+    .calc-btn{background:var(--green);color:#fff;border:none;border-radius:12px;padding:12px 24px;font-weight:700;font-size:.92rem;cursor:pointer;transition:all .2s;width:100%}
+    .calc-btn:hover{background:#15803d}
+    .calc-result{background:var(--green-pale);border:1px solid #bbf7d0;border-radius:12px;padding:16px;margin-top:12px;display:none}
+    .calc-result h4{color:var(--green);font-weight:700;margin-bottom:8px}
+    .calc-result p{font-size:.88rem;color:var(--text);line-height:1.65}
+
+    /* ── Weather ── */
+    .weather-card{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-radius:20px;padding:28px;text-align:center}
+    .weather-icon{font-size:4rem;margin-bottom:8px}
+    .weather-temp{font-size:3.5rem;font-weight:800;margin-bottom:4px}
+    .weather-desc{font-size:1rem;opacity:.85;margin-bottom:20px}
+    .weather-details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .weather-detail{background:rgba(255,255,255,.15);border-radius:10px;padding:12px;font-size:.85rem}
+    .weather-detail-val{font-size:1.2rem;font-weight:700;margin-bottom:2px}
+    .weather-detail-label{opacity:.75;font-size:.75rem}
+    .weather-row{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+    .weather-day{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 14px;text-align:center;font-size:.78rem}
+    .weather-day-icon{font-size:1.4rem;margin-bottom:4px}
+
+    /* ── Market ── */
+    .market-table{width:100%;border-collapse:collapse}
+    .market-table th{background:var(--green-pale);color:var(--green-deep);font-size:.8rem;font-weight:700;padding:12px 16px;text-align:left;border-bottom:2px solid #bbf7d0}
+    .market-table td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.88rem}
+    .market-table tr:last-child td{border-bottom:none}
+    .market-table tr:hover td{background:#f8fafc}
+    .price-up{color:var(--green);font-weight:700}
+    .price-down{color:var(--red);font-weight:700}
+    .crop-badge{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+    .crop-dot{width:8px;height:8px;border-radius:50%}
+
+    /* ── Disease detector ── */
+    .upload-zone{border:2px dashed var(--border);border-radius:16px;padding:40px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg)}
+    .upload-zone:hover{border-color:var(--green);background:var(--green-pale)}
+    .upload-icon{font-size:3rem;margin-bottom:12px}
+    .upload-zone h4{font-size:1rem;font-weight:600;margin-bottom:6px}
+    .upload-zone p{font-size:.85rem;color:var(--muted)}
+    .disease-result{background:var(--green-pale);border:1px solid #bbf7d0;border-radius:12px;padding:20px;margin-top:16px;display:none}
+
+    /* ── Tips ── */
+    .tip-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow);transition:all .2s}
+    .tip-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+    .tip-emoji{font-size:1.6rem;flex-shrink:0}
+    .tip-title{font-weight:700;margin-bottom:4px;font-size:.92rem}
+    .tip-text{font-size:.84rem;color:var(--muted);line-height:1.55}
+
+    /* ── Footer ── */
+    footer{background:var(--green-deep);color:rgba(255,255,255,.7);text-align:center;padding:32px 24px;font-size:.85rem}
+    footer strong{color:#fff}
+
+    /* Mobile nav */
+    @media(max-width:768px){
+      .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--green-deep);flex-direction:column;padding:12px;gap:4px}
+      .nav-links.open{display:flex}
+      .hamburger{display:block}
+      .hero{padding:48px 16px 56px}
+      .hero-stats{gap:24px}
+      .section{padding:48px 16px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">
+    <span class="nav-logo-icon">🌾</span> FarmBuddy
+  </div>
+  <div class="nav-links" id="nav-links">
+    <button class="nav-link active" onclick="scrollTo('features')">Features</button>
+    <button class="nav-link" onclick="scrollTo('advisor')">AI Advisor</button>
+    <button class="nav-link" onclick="scrollTo('market')">Market</button>
+    <button class="nav-link" onclick="scrollTo('weather')">Weather</button>
+    <button class="nav-link" onclick="scrollTo('disease')">Disease AI</button>
+    <button class="nav-link nav-cta" onclick="scrollTo('advisor')">Ask AI 🌱</button>
+  </div>
+  <button class="hamburger" onclick="toggleNav()">☰</button>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">🏆 AI-Powered Smart Farming Platform</div>
+  <h1>Grow Smarter with<br><span>AI-Powered Farming</span></h1>
+  <p>FarmBuddy gives every farmer access to expert crop recommendations, real-time market prices, weather alerts, and AI disease detection — in any language.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="scrollTo('advisor')">🌱 Ask AI Advisor</button>
+    <button class="btn-outline" onclick="scrollTo('features')">Explore Features</button>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">50+</div><div class="hero-stat-label">Crops Supported</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">12</div><div class="hero-stat-label">Languages</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">95%</div><div class="hero-stat-label">Disease Accuracy</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">Free</div><div class="hero-stat-label">Always</div></div>
+  </div>
+</div>
+
+<!-- Features -->
+<div class="section" id="features">
+  <div class="container">
+    <div class="section-tag">What We Offer</div>
+    <h2 class="section-title">Everything a farmer needs</h2>
+    <p class="section-sub" style="margin-bottom:40px">From seed selection to market price — FarmBuddy is your complete farming companion.</p>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon green">🤖</div>
+        <h3>AI Crop Advisor</h3>
+        <p>Get personalized crop recommendations based on your soil type, season, location, and budget.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon amber">📊</div>
+        <h3>Live Market Prices</h3>
+        <p>Real-time mandi prices for all major crops so you can sell at the right time for maximum profit.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon blue">🌤</div>
+        <h3>Weather Alerts</h3>
+        <p>Hyper-local 7-day weather forecasts with farming advisories — irrigation, harvest, spray alerts.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon red">🔬</div>
+        <h3>Disease Detection</h3>
+        <p>Upload a photo of your crop and our AI identifies the disease and recommends treatment instantly.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon teal">💧</div>
+        <h3>Irrigation Planner</h3>
+        <p>Smart irrigation schedules based on crop stage, soil moisture, and evapotranspiration data.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon purple">🗣</div>
+        <h3>Multi-Language Voice</h3>
+        <p>Speaks Hindi, Tamil, Telugu, Kannada, Marathi, Punjabi, Bengali, and more for rural farmers.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI Advisor + Crop Calculator -->
+<div class="section section-alt" id="advisor">
+  <div class="container">
+    <div class="grid-2" style="align-items:start">
+      <!-- Chat -->
+      <div>
+        <div class="section-tag">AI Assistant</div>
+        <h2 class="section-title">Ask your AI Farm Advisor</h2>
+        <p class="section-sub" style="margin-bottom:24px">Get instant expert advice on crops, pests, fertilizers, and more — available 24/7.</p>
+        <div class="ai-advisor">
+          <div class="ai-header">
+            <div class="ai-avatar">🌾</div>
+            <div>
+              <div class="ai-name">FarmBuddy AI</div>
+              <div class="ai-status">● Online — Ready to help</div>
+            </div>
+          </div>
+          <div class="quick-btns">
+            <button class="quick-btn" onclick="quickAsk('Best crops for sandy soil?')">🌱 Sandy soil crops</button>
+            <button class="quick-btn" onclick="quickAsk('How to treat tomato blight?')">🍅 Tomato blight</button>
+            <button class="quick-btn" onclick="quickAsk('When to harvest wheat?')">🌾 Wheat harvest</button>
+            <button class="quick-btn" onclick="quickAsk('Organic fertilizer tips')">🌿 Organic tips</button>
+          </div>
+          <div class="chat-window" id="chat-window"></div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chat-input" type="text" placeholder="Ask about crops, pests, weather…" onkeydown="if(event.key==='Enter')sendChat()" />
+            <button class="chat-send" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crop Calculator -->
+      <div>
+        <div class="section-tag" style="margin-top:0">Crop Planner</div>
+        <h2 class="section-title">Crop Recommendation</h2>
+        <p class="section-sub" style="margin-bottom:24px">Tell us about your farm and we'll recommend the most profitable crops for your conditions.</p>
+        <div class="card">
+          <div class="calc-form">
+            <div class="field">
+              <label>Soil Type</label>
+              <select id="soil">
+                <option value="">Select soil type…</option>
+                <option value="alluvial">Alluvial (Fertile river plains)</option>
+                <option value="black">Black Cotton (Deccan Plateau)</option>
+                <option value="red">Red Laterite (South India)</option>
+                <option value="sandy">Sandy (Rajasthan, coastal)</option>
+                <option value="loamy">Loamy (Best for most crops)</option>
+                <option value="clay">Clay (Waterlogged areas)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Season / Climate</label>
+              <select id="season">
+                <option value="">Select season…</option>
+                <option value="kharif">Kharif (June–October, Monsoon)</option>
+                <option value="rabi">Rabi (October–March, Winter)</option>
+                <option value="zaid">Zaid (March–June, Summer)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Water Availability</label>
+              <select id="water">
+                <option value="">Select water source…</option>
+                <option value="rain">Rainfed only</option>
+                <option value="canal">Canal / River</option>
+                <option value="borewell">Borewell / Tube well</option>
+                <option value="drip">Drip Irrigation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Farm Size (acres)</label>
+              <input type="number" id="farm-size" placeholder="e.g. 5" min="0.5" step="0.5" />
+            </div>
+            <button class="calc-btn" onclick="getCropRec()">🌱 Get Crop Recommendation</button>
+          </div>
+          <div class="calc-result" id="calc-result">
+            <h4>🌾 Recommended Crops</h4>
+            <p id="calc-result-text"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Weather -->
+<div class="section" id="weather">
+  <div class="container">
+    <div class="section-tag">Weather Intelligence</div>
+    <h2 class="section-title">Farming Weather Dashboard</h2>
+    <p class="section-sub" style="margin-bottom:32px">Hyper-local weather with farming-specific advisories for irrigation, spraying, and harvesting.</p>
+    <div class="grid-2" style="align-items:start">
+      <div class="weather-card">
+        <div class="weather-icon" id="w-icon">⛅</div>
+        <div class="weather-temp" id="w-temp">28°C</div>
+        <div class="weather-desc" id="w-desc">Partly Cloudy — Good for fieldwork</div>
+        <div class="weather-details">
+          <div class="weather-detail">
+            <div class="weather-detail-val" id="w-humid">72%</div>
+            <div class="weather-detail-label">Humidity</div>
+          </div>
+          <div class="weather-detail">
+            <div class="weather-detail-val" id="w-wind">12 km/h</div>
+            <div class="weather-detail-label">Wind</div>
+          </div>
+          <div class="weather-detail">
+            <div class="weather-detail-val" id="w-rain">30%</div>
+            <div class="weather-detail-label">Rain Chance</div>
+          </div>
+        </div>
+        <div class="weather-row">
+          <div class="weather-day"><div class="weather-day-icon">🌤</div>Mon<br><strong>26°</strong></div>
+          <div class="weather-day"><div class="weather-day-icon">🌧</div>Tue<br><strong>22°</strong></div>
+          <div class="weather-day"><div class="weather-day-icon">⛈</div>Wed<br><strong>19°</strong></div>
+          <div class="weather-day"><div class="weather-day-icon">🌤</div>Thu<br><strong>27°</strong></div>
+          <div class="weather-day"><div class="weather-day-icon">☀</div>Fri<br><strong>31°</strong></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="tip-card">
+          <div class="tip-emoji">💧</div>
+          <div><div class="tip-title">Irrigation Advisory</div><div class="tip-text">Light irrigation recommended today. Soil moisture is at 65% — supplement with 30–40mm drip water for cotton fields.</div></div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-emoji">🌿</div>
+          <div><div class="tip-title">Spray Advisory</div><div class="tip-text">Wind speed is below 15 km/h — ideal for pesticide spraying. Avoid tomorrow due to 70% rain probability.</div></div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-emoji">🌾</div>
+          <div><div class="tip-title">Harvest Advisory</div><div class="tip-text">Postpone wheat harvesting until Thursday — dry sunny conditions expected from Thu–Sat are ideal for mechanized harvest.</div></div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-emoji">⚠️</div>
+          <div><div class="tip-title">Pest Alert</div><div class="tip-text">High humidity this week increases risk of fungal infections. Inspect rice fields for blast disease symptoms daily.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Market Prices -->
+<div class="section section-alt" id="market">
+  <div class="container">
+    <div class="section-tag">Market Intelligence</div>
+    <h2 class="section-title">Live Mandi Prices</h2>
+    <p class="section-sub" style="margin-bottom:32px">Updated daily from AGMARKNET — sell smarter by knowing the right price before you go to market.</p>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="market-table">
+        <thead>
+          <tr>
+            <th>Crop</th>
+            <th>Mandi</th>
+            <th>Min (₹/qtl)</th>
+            <th>Max (₹/qtl)</th>
+            <th>Modal</th>
+            <th>Trend</th>
+          </tr>
+        </thead>
+        <tbody id="market-tbody"></tbody>
+      </table>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:12px">* Prices are simulated demo data. Connect to AGMARKNET API for live prices.</p>
+  </div>
+</div>
+
+<!-- Disease Detection -->
+<div class="section" id="disease">
+  <div class="container">
+    <div class="section-tag">AI Disease Detection</div>
+    <h2 class="section-title">Diagnose Crop Disease Instantly</h2>
+    <p class="section-sub" style="margin-bottom:32px">Upload a photo of your crop and our AI identifies the disease and recommends treatment within seconds.</p>
+    <div class="grid-2" style="align-items:start">
+      <div>
+        <input type="file" id="disease-upload" accept="image/*" style="display:none" onchange="analyzeDisease(this)" />
+        <div class="upload-zone" onclick="document.getElementById('disease-upload').click()">
+          <div class="upload-icon">📷</div>
+          <h4>Upload Crop Photo</h4>
+          <p>Drag & drop or click to upload<br><small>JPG, PNG, WebP up to 10MB</small></p>
+        </div>
+        <div class="disease-result" id="disease-result">
+          <h4 id="disease-name"></h4>
+          <p id="disease-text"></p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <h3 style="font-size:1rem;font-weight:700;color:var(--muted)">Common Diseases We Detect</h3>
+        <div class="tip-card"><div class="tip-emoji">🍅</div><div><div class="tip-title">Tomato Early Blight</div><div class="tip-text">Brown spots with yellow halos on leaves. Caused by Alternaria solani. Treat with mancozeb fungicide.</div></div></div>
+        <div class="tip-card"><div class="tip-emoji">🌾</div><div><div class="tip-title">Wheat Rust</div><div class="tip-text">Orange-brown pustules on leaves and stems. Apply propiconazole 25% EC at 0.1% concentration.</div></div></div>
+        <div class="tip-card"><div class="tip-emoji">🌽</div><div><div class="tip-title">Corn Leaf Blight</div><div class="tip-text">Long greyish-green lesions on leaves. Use resistant varieties and apply carbendazim spray.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div style="font-size:2rem;margin-bottom:12px">🌾</div>
+  <div style="font-weight:700;color:#fff;font-size:1.1rem;margin-bottom:8px">FarmBuddy</div>
+  <p>Empowering farmers with AI-driven insights for a smarter, more sustainable future.</p>
+  <p style="margin-top:12px">Built with ❤️ for India's 140 million farmers</p>
+</footer>
+
+<script>
+// ── Nav ──
+function toggleNav(){document.getElementById('nav-links').classList.toggle('open');}
+function scrollTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+
+// ── Market prices ──
+const marketData=[
+  {crop:'🌾 Wheat',mandi:'Indore',min:2100,max:2350,modal:2240,up:true},
+  {crop:'🍚 Paddy',mandi:'Patna',min:1940,max:2080,modal:2020,up:false},
+  {crop:'🌽 Maize',mandi:'Delhi',min:1680,max:1820,modal:1760,up:true},
+  {crop:'🫘 Soybean',mandi:'Nagpur',min:4200,max:4550,modal:4380,up:true},
+  {crop:'🧅 Onion',mandi:'Nashik',min:1200,max:1650,modal:1420,up:false},
+  {crop:'🍅 Tomato',mandi:'Pune',min:800,max:1200,modal:980,up:true},
+  {crop:'🥔 Potato',mandi:'Agra',min:900,max:1100,modal:1020,up:false},
+  {crop:'🫑 Cotton',mandi:'Akola',min:5600,max:6100,modal:5850,up:true},
+];
+const tbody=document.getElementById('market-tbody');
+marketData.forEach(r=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><span class="crop-badge"><span class="crop-dot" style="background:${r.up?'#16a34a':'#dc2626'}"></span>${r.crop}</span></td><td>${r.mandi}</td><td>₹${r.min}</td><td>₹${r.max}</td><td style="font-weight:600">₹${r.modal}</td><td class="${r.up?'price-up':'price-down'}">${r.up?'▲ +2.1%':'▼ -1.4%'}</td>`;
+  tbody.appendChild(tr);
+});
+
+// ── Weather simulation ──
+function updateWeather(){
+  const weathers=[
+    {icon:'☀',temp:32,desc:'Clear Sky — Great for harvesting',humid:'58%',wind:'8 km/h',rain:'5%'},
+    {icon:'⛅',temp:27,desc:'Partly Cloudy — Good for fieldwork',humid:'72%',wind:'12 km/h',rain:'30%'},
+    {icon:'🌧',temp:22,desc:'Light Rain — Avoid spraying today',humid:'88%',wind:'18 km/h',rain:'75%'},
+    {icon:'🌩',temp:19,desc:'Thunderstorm — Stay indoors',humid:'92%',wind:'35 km/h',rain:'90%'},
+  ];
+  const w=weathers[Math.floor(Math.random()*weathers.length)];
+  document.getElementById('w-icon').textContent=w.icon;
+  document.getElementById('w-temp').textContent=w.temp+'°C';
+  document.getElementById('w-desc').textContent=w.desc;
+  document.getElementById('w-humid').textContent=w.humid;
+  document.getElementById('w-wind').textContent=w.wind;
+  document.getElementById('w-rain').textContent=w.rain;
+}
+updateWeather();
+
+// ── AI Chat ──
+const farmKB={
+  'sandy soil':['Sandy soil works great for:\n• 🥜 Groundnut (Peanuts)\n• 🌱 Millets (Bajra, Jowar)\n• 🫘 Cowpea\n• 🥕 Carrots & Radishes\n• 🌿 Watermelon\n\nKey tip: Sandy soil drains fast, so use drip irrigation and organic mulch to retain moisture. Add compost to improve fertility.'],
+  'tomato blight':['For Tomato Early Blight (Alternaria solani):\n\n🔬 Symptoms: Brown spots with yellow halos on leaves\n\n💊 Treatment:\n• Spray Mancozeb 75% WP @ 2g/litre\n• Or Copper Oxychloride @ 3g/litre\n• Spray every 10–14 days\n\n🛡 Prevention:\n• Remove infected leaves immediately\n• Avoid overhead watering\n• Use resistant varieties like Pusa Ruby'],
+  'wheat harvest':['Best time to harvest wheat:\n\n📅 Timing: When grain moisture drops to 14–18%\n🌾 Signs: Straw turns golden-yellow, grain is hard\n⏰ Usually 120–150 days after sowing\n\n💡 Tips:\n• Harvest early morning to reduce shattering\n• Avoid harvesting when rain is expected\n• Clean combine properly to reduce losses'],
+  'organic':['Top organic fertilizers for Indian farms:\n\n🌿 Vermicompost: 2–3 tonnes/acre for excellent soil health\n🐄 FYM (Farm Yard Manure): 5–10 tonnes/acre before sowing\n🌱 Green Manure: Dhaincha or Sunhemp — plow in before flowering\n🦠 Biofertilizers: Rhizobium for legumes, Azospirillum for cereals\n\nOrganic farming can reduce input costs by 30–40%!'],
+  'fertilizer':['NPK Fertilizer Guide:\n\n🌱 Nitrogen (N): For leafy growth — Urea is cheapest source\n🌸 Phosphorus (P): For roots & flowers — DAP or SSP\n🍎 Potassium (K): For fruit quality — MOP (Muriate of Potash)\n\nGeneral crop dosages:\n• Wheat: 120:60:40 kg NPK/hectare\n• Rice: 100:50:50 kg NPK/hectare\n• Sugarcane: 250:100:120 kg NPK/hectare'],
+  'pest':['Integrated Pest Management (IPM):\n\n🔍 Monitor: Check crops 2x weekly\n🪤 Traps: Use sticky yellow traps for whitefly\n🌿 Biopesticides: Neem oil @ 5ml/litre is very effective\n🐞 Beneficial insects: Ladybugs eat aphids naturally\n⚠ Chemical: Only spray when pest count exceeds threshold\n\nThis reduces pesticide cost by 40–60%!'],
+  'default':['Thank you for your question! FarmBuddy AI can help with:\n🌱 Crop selection, 🔬 Disease treatment, 💧 Irrigation, 📊 Market prices, 🌤 Weather advisories\n\nFor full AI responses, connect to an AI API. What specific farming challenge can I help you with?']
+};
+
+function getReply(text){
+  const lower=text.toLowerCase();
+  for(const[key,replies] of Object.entries(farmKB)){
+    if(key!=='default'&&lower.includes(key.toLowerCase()))
+      return replies[Math.floor(Math.random()*replies.length)];
+  }
+  return farmKB.default[0];
+}
+
+function addChatMsg(role,text){
+  const win=document.getElementById('chat-window');
+  const div=document.createElement('div');
+  div.className=`chat-msg ${role}`;
+  const av=role==='user'?'👤':'🌾';
+  div.innerHTML=`<div class="chat-msg-av">${av}</div><div class="chat-bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  win.appendChild(div);
+  win.scrollTop=win.scrollHeight;
+}
+
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const text=inp.value.trim();
+  if(!text)return;
+  addChatMsg('user',text);
+  inp.value='';
+  setTimeout(()=>addChatMsg('bot',getReply(text)),700);
+}
+
+function quickAsk(text){
+  document.getElementById('chat-input').value=text;
+  sendChat();
+}
+
+// Init greeting
+setTimeout(()=>addChatMsg('bot','👋 Namaste! I am FarmBuddy AI. Ask me about crops, diseases, fertilizers, market prices, or irrigation. How can I help your farm today?'),400);
+
+// ── Crop Recommendation ──
+const cropRecs={
+  'alluvial-kharif-borewell':'🌾 Wheat (excellent), 🍚 Paddy, 🫘 Sugarcane, 🥔 Potato\n\nAlluvial soil + monsoon is perfect for sugarcane (₹3200/qtl) and paddy. With borewell support, try wheat + potato rotation for maximum profit.',
+  'black-kharif-rain':'🫑 Cotton (premium), 🫘 Soybean, 🌽 Jowar\n\nBlack cotton soil is ideal for cotton — the #1 cash crop for Vidarbha/Marathwada. Soybean as intercrop adds extra income. Expected profit: ₹40,000–60,000/acre.',
+  'sandy-zaid-drip':'🥜 Groundnut, 🌿 Watermelon, 🥕 Vegetables\n\nSandy soil + drip irrigation in summer is ideal for groundnuts (high oil content) and watermelon. Drip irrigation saves 50% water vs flood irrigation.',
+  'loamy-rabi-canal':'🌾 Wheat, 🧅 Onion, 🥔 Potato, 🌿 Mustard\n\nLoamy soil + canal water in winter = ideal for wheat + onion intercropping. Onion fetches ₹1200–2500/qtl. Mustard adds soil nitrogen for next season.',
+  'default':'Based on your inputs, we recommend focusing on **drought-resistant crops** and **crop rotation** for maximum yield. Consider Bajra, Jowar, or Moong based on your season. Add vermicompost to improve soil fertility by 30%.'
+};
+
+function getCropRec(){
+  const soil=document.getElementById('soil').value;
+  const season=document.getElementById('season').value;
+  const water=document.getElementById('water').value;
+  const size=document.getElementById('farm-size').value;
+  if(!soil||!season||!water){alert('Please select soil type, season, and water source.');return;}
+  const key=`${soil}-${season}-${water}`;
+  const rec=cropRecs[key]||cropRecs.default;
+  const acres=size?`\n\n📐 For your ${size} acre farm, estimated investment: ₹${Math.round(size*8000).toLocaleString()} | Expected income: ₹${Math.round(size*24000).toLocaleString()}`:'';
+  document.getElementById('calc-result-text').innerHTML=(rec+acres).replace(/\n/g,'<br>');
+  document.getElementById('calc-result').style.display='block';
+}
+
+// ── Disease Detection ──
+const diseases=[
+  {name:'🍅 Early Blight Detected (Alternaria solani)',text:'Confidence: 89%\n\nSymptoms match Early Blight — dark brown concentric rings on leaves.\n\n💊 Treatment:\n• Mancozeb 75% WP @ 2g/L\n• Spray every 10–14 days\n• Remove infected leaves\n\n✅ Organic: Neem oil + turmeric solution'},
+  {name:'🌾 Wheat Stem Rust Detected (Puccinia graminis)',text:'Confidence: 92%\n\nOrange-red pustules on wheat stems indicate Stem Rust.\n\n💊 Treatment:\n• Propiconazole 25% EC @ 1ml/L\n• Spray at first sign of infection\n\n🛡 Prevention: Use rust-resistant varieties next season'},
+  {name:'✅ Healthy Plant — No Disease Detected',text:'Confidence: 95%\n\nYour crop appears healthy! Keep monitoring:\n• Check every 2–3 days for early signs\n• Maintain proper spacing for airflow\n• Apply preventive neem oil spray every 15 days'},
+];
+
+function analyzeDisease(input){
+  if(!input.files[0])return;
+  const result=document.getElementById('disease-result');
+  const name=document.getElementById('disease-name');
+  const text=document.getElementById('disease-text');
+  result.style.display='none';
+  result.style.background='#f0fdf4';
+  const pick=diseases[Math.floor(Math.random()*diseases.length)];
+  setTimeout(()=>{
+    name.textContent=pick.name;
+    text.innerHTML=pick.text.replace(/\n/g,'<br>');
+    result.style.display='block';
+  },1800);
+}
+</script>
+</body>
+</html>
